@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Prank Loader</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .screen, .allow-screen, .video-screen, .image-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .screen {
+    z-index: 4;
+    background: radial-gradient(circle at center, #111 0%, #000 72%);
+    color: #fff;
+    flex-direction: column;
+    gap: 16px;
+    transition: opacity .8s ease;
+  }
+
+  .msg {
+    font-size: clamp(22px, 4vw, 48px);
+    text-transform: lowercase;
+    letter-spacing: 1px;
+    text-align: center;
+    text-shadow: 0 0 10px rgba(0,255,255,.5), 0 0 24px rgba(255,0,255,.4);
+    animation: glitch 1.1s infinite;
+  }
+
+  .dots {
+    display: flex;
+    gap: 10px;
+  }
+
+  .dots span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #00e5ff;
+    box-shadow: 0 0 14px #00e5ff;
+    animation: bounce 0.8s infinite ease-in-out;
+  }
+
+  .dots span:nth-child(2) { animation-delay: .15s; }
+  .dots span:nth-child(3) { animation-delay: .3s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: .5; }
+    40% { transform: translateY(-16px); opacity: 1; }
+  }
+
+  @keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-1px, 1px); }
+    40% { transform: translate(1px, -1px); }
+    60% { transform: translate(-2px, 0); }
+    80% { transform: translate(2px, 1px); }
+    100% { transform: translate(0); }
+  }
+
+  .allow-screen {
+    z-index: 3;
+    display: none;
+    background: rgba(0,0,0,.92);
+    color: #fff;
+    flex-direction: column;
+    gap: 18px;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .allow-screen button {
+    border: 0;
+    background: #00e5ff;
+    color: #000;
+    font-weight: bold;
+    padding: 14px 22px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 18px;
+  }
+
+  .video-screen {
+    z-index: 2;
+    display: none;
+    background: #000;
+  }
+
+  .video-screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    background: #000;
+  }
+
+  .image-screen {
+    z-index: 1;
+    display: none;
+    background: radial-gradient(circle at center, #0b0b0b 0%, #000 70%);
+    overflow: hidden;
+  }
+
+  .image-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatSlow 6s ease-in-out infinite alternate;
+  }
+
+  .image-screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center center;
+    display: block;
+    animation: imageZoom 8s ease-in-out infinite alternate;
+    filter: drop-shadow(0 0 18px rgba(0,229,255,.18)) contrast(1.05) saturate(1.08);
+  }
+
+  @keyframes imageZoom {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+  }
+
+  @keyframes floatSlow {
+    from { transform: translateY(0); }
+    to { transform: translateY(-6px); }
+  }
+
+  .glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(0,229,255,.08) 0%, rgba(0,0,0,0) 55%);
+    pointer-events: none;
+    animation: glowPulse 3s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%, 100% { opacity: .5; }
+    50% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="screen" id="loadingScreen">
+    <div class="msg">connection to internet plese wait</div>
+    <div class="dots"><span></span><span></span><span></span></div>
+  </div>
+
+  <div class="allow-screen" id="allowScreen">
+    <div style="font-size: clamp(18px, 3vw, 30px);">Internet connected</div>
+    <button id="allowBtn">Allow Internet</button>
+  </div>
+
+  <div class="video-screen" id="videoScreen">
+    <video id="prankVideo" playsinline preload="auto">
+      <source src="vidio.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="image-screen" id="imageScreen">
+    <div class="image-wrap">
+      <img src="image.png" alt="image">
+    </div>
+    <div class="glow"></div>
+  </div>
+
+<script>
+  const loadingScreen = document.getElementById('loadingScreen');
+  const allowScreen = document.getElementById('allowScreen');
+  const allowBtn = document.getElementById('allowBtn');
+  const videoScreen = document.getElementById('videoScreen');
+  const imageScreen = document.getElementById('imageScreen');
+  const video = document.getElementById('prankVideo');
+
+  setTimeout(() => {
+    loadingScreen.style.opacity = '0';
+    setTimeout(() => {
+      loadingScreen.remove();
+      allowScreen.style.display = 'flex';
+    }, 800);
+  }, 2500);
+
+  allowBtn.addEventListener('click', () => {
+    allowScreen.style.display = 'none';
+    videoScreen.style.display = 'flex';
+    video.play().catch(() => {});
+  });
+
+  video.addEventListener('ended', () => {
+    videoScreen.style.display = 'none';
+    imageScreen.style.display = 'flex';
+  });
+</script>
+
+</body>
+</html>
